@@ -107,7 +107,8 @@ export function misplacedTexts(page: Page): Promise<string[]> {
       ].filter(box => box.width > 1)
       const name = `"${text.slice(0, 40)}"`
 
-      if (element.closest('a, button') && text.length <= SHORT_LINK && new Set(boxes.map(box => Math.round(box.top))).size > 1)
+      const mayWrap = getComputedStyle(element).getPropertyValue('text-wrap-style') === 'balance'
+      if (!mayWrap && element.closest('a, button') && text.length <= SHORT_LINK && new Set(boxes.map(box => Math.round(box.top))).size > 1)
         problems.push(`${name} breaks in two lines`)
 
       const scroller = element.closest('pre')

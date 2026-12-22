@@ -16,7 +16,7 @@ const configSite = themeConfig.site
 
 const title = props.title ?? configSite.title
 const desc = props.desc ?? configSite.description
-const canonical = configSite.website
+const pageUrl = new URL(Astro.url.pathname, Astro.site).toString()
 const twitter = configSEO.twitter
 const rss = new URL('/atom.xml', Astro.site).toString()
 const optimizedImage = await getOptimizedImageURL()
@@ -37,8 +37,12 @@ const seoMeta = [
   { name: 'generator', content: Astro.generator },
   { name: 'twitter:image:src', content: optimizedImage },
   { name: 'twitter:image:alt', content: desc },
-  { name: 'twitter:creator', content: twitter },
-  { name: 'twitter:site', content: twitter },
+  ...(twitter
+    ? [
+        { name: 'twitter:creator', content: twitter },
+        { name: 'twitter:site', content: twitter },
+      ]
+    : []),
   { name: 'twitter:card', content: 'summary_large_image' },
   { name: 'twitter:title', content: title },
   { name: 'twitter:description', content: desc },
@@ -50,13 +54,13 @@ const openGraph: SEOProps['openGraph'] = {
     title: title,
     type: 'article',
     image: optimizedImage,
-    url: canonical,
+    url: pageUrl,
   },
 }
 
 async function getOptimizedImageURL() {
-  const image = props.banner && (await getImage({ src: props.banner, format: 'jpeg' }))
-  return new URL(image?.src ?? '/placeholder.png', Astro.url).toString()
+  const image = props.banner && (await getImage({ src: props.banner, format: 'jpeg', width: 1200 }))
+  return new URL(image?.src ?? '/og.jpg', Astro.url).toString()
 }
 ---
 
