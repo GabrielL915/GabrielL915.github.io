@@ -34,5 +34,5 @@
     )
   }
 
-  document.querySelectorAll('.prose pre').forEach(addCopyButton)
+  document.querySelectorAll('.prose pre:not([data-language=mermaid])').forEach(addCopyButton)
 </script>

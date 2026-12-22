@@ -1,0 +1,43 @@
+<script>
+  const sources = document.querySelectorAll<HTMLElement>('.prose pre[data-language=mermaid]')
+
+  async function draw(pre: HTMLElement, index: number) {
+    const { mountAsync } = await import('pele/lazy')
+    await document.fonts.ready
+    const figure = document.createElement('figure')
+    figure.className = 'diagram'
+    pre.before(figure)
+    const { error } = await mountAsync(figure, pre.textContent, {
+      idPrefix: `diagram-${index}`,
+      zoom: false,
+    })
+    if (error) {
+      figure.remove()
+      throw error
+    }
+    pre.remove()
+  }
+
+  sources.forEach(draw)
+</script>
+
+<style is:global>
+  .prose .diagram {
+    --pele-bg: theme('colors.paper');
+    --pele-fg: theme('colors.ink');
+    --pele-muted: theme('colors.quiet');
+    --pele-line: theme('colors.quiet');
+    --pele-surface: theme('colors.wash');
+    --pele-surface-alt: theme('colors.wash');
+    --pele-border: theme('colors.quiet');
+    --pele-accent: theme('colors.accent');
+    --pele-font: var(--font-text);
+    --pele-font-mono: var(--font-mono);
+    margin: 2em 0;
+  }
+
+  .prose .diagram svg {
+    display: block;
+    margin-inline: auto;
+  }
+</style>

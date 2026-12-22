@@ -159,3 +159,13 @@ test('the mountains stay clear of the introduction to the posts', async ({ visit
     expect(withMountains.equals(await page.screenshot({ clip })), `at ${width}px`).toBe(true)
   }
 })
+
+test('every Mermaid block becomes a named diagram', async ({ visitor }) => {
+  const page = await (await visitor()).newPage()
+  await page.goto('/posts/como-eu-uso-ia-para-implementar/')
+  await expect(page.locator('.prose pre[data-language=mermaid]')).toHaveCount(0)
+  const diagrams = page.locator('.diagram svg')
+  await expect(diagrams).toHaveCount(3)
+  for (const diagram of await diagrams.all())
+    await expect(diagram).toHaveAccessibleName(/.+/)
+})

@@ -5,8 +5,6 @@ category: leetcode
 description: Como descobrir se um array tem valores repetidos e sair de O(n²) para O(n) usando Set.
 ---
 
-Este é o meu primeiro post sobre LeetCode, e pretendo trazer vários outros por aqui.
-
 O problema de hoje parece simples à primeira vista, mas é um ótimo exemplo de como uma solução que funciona para arrays pequenos pode quebrar feio quando a entrada cresce.
 
 ## Descrição do problema

@@ -145,6 +145,12 @@ const SCREENS_THAT_BROKE = [
     hasTouch: true,
     draw: ESCOLA_TI_FIRST,
   },
+  {
+    path: '/posts/como-eu-uso-ia-para-implementar/',
+    width: 320,
+    height: 480,
+    hasTouch: false,
+  },
 ]
 
 test('text stays inside the margins and never overlaps, at any screen size', async ({ visitor, paths }) => {

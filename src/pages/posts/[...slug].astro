@@ -3,6 +3,7 @@ import type { GetStaticPaths, InferGetStaticPropsType } from 'astro'
 import { render } from 'astro:content'
 import Comments from '~/components/Comments.astro'
 import CopyCode from '~/components/CopyCode.astro'
+import Diagrams from '~/components/Diagrams.astro'
 import Seal from '~/components/Seal.astro'
 import TableOfContents from '~/components/TableOfContents.astro'
 import LayoutDefault from '~/layouts/LayoutDefault.astro'
@@ -39,4 +40,5 @@ const { Content, headings } = await render(post)
   </article>
   <Comments post={post} />
   <CopyCode />
+  <Diagrams />
 </LayoutDefault>

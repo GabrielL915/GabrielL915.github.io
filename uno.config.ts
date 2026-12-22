@@ -106,6 +106,7 @@ function prose(theme: Theme) {
       'padding': '.16em .36em',
       'background': color('wash'),
       'border-radius': '3px',
+      'overflow-wrap': 'anywhere',
     },
     'code::before': { content: 'none' },
     'code::after': { content: 'none' },
