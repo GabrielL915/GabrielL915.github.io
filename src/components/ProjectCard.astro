@@ -1,0 +1,56 @@
+---
+import type { Project } from '~/data/projects'
+import { projectUrl } from '~/data/projects'
+
+interface Props {
+  project: Project
+  hidden: boolean
+}
+
+const { project, hidden } = Astro.props
+---
+
+<a
+  class="project-card group"
+  href={projectUrl(project)}
+  target="_blank"
+  rel="noopener"
+  data-repo={project.repo}
+  hidden={hidden}
+>
+  <h3 class="display text-30px lh-[1.2] tracking--.045em transition-colors group-hover:c-accent">{project.name}</h3>
+  <p class="mb-18px mt-10px max-w-30em">{project.summary}</p>
+  <span class="meta mt-auto">{project.tech.join(', ')}, {project.year}</span>
+</a>
+
+<style>
+  .project-card {
+    --at-apply: 'flex flex-col py-26px md:(pt-30px pr-8 pb-8)';
+  }
+
+  .project-card:first-child {
+    --at-apply: 'brush brush-bottom-thin-400 border-b border-transparent pt-28px pb-36px md:(col-span-full grid grid-cols-2 items-center pr-0)';
+  }
+
+  .project-card:first-child h3 {
+    --at-apply: 'text-32px lh-[1.14] tracking--.075em text-balance md:(row-span-2 text-42px)';
+  }
+
+  .project-card:first-child p {
+    --at-apply: 'md:(m-0 mb-3 self-end pl-33px)';
+  }
+
+  .project-card:first-child .meta {
+    --at-apply: 'mt-0 self-start md:pl-33px';
+  }
+
+  .project-card:nth-child(3) {
+    --at-apply: 'brush brush-top-thin-800 lt-md:(border-t border-transparent) md:(pl-33px pr-0)';
+  }
+
+  @media (min-width: 721px) {
+    .project-card:nth-child(3) {
+      background: var(--line-vertical) -3px 0 / 6px 400px no-repeat border-box;
+    }
+  }
+</style>

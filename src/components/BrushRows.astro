@@ -1,0 +1,44 @@
+---
+interface Props {
+  class?: string
+  compact?: boolean
+  [attribute: `data-${string}`]: string | undefined
+}
+
+const { compact = false, class: className, ...attributes } = Astro.props
+---
+
+<ul class:list={[compact ? 'compact' : 'framed', className]} {...attributes}>
+  <slot />
+</ul>
+
+<style>
+  ul > :global(li) {
+    --at-apply: 'brush brush-top-thin-0 border-t border-transparent';
+  }
+
+  ul > :global(li:nth-child(2n)) {
+    --at-apply: brush-top-thin-610;
+  }
+
+  ul > :global(li:nth-child(3n)) {
+    --at-apply: brush-top-thin-1130;
+  }
+
+  ul > :global(li:nth-child(5n)) {
+    --at-apply: brush-top-thin-370;
+  }
+
+  .framed > :global(li:first-child) {
+    --at-apply: brush-top-bold-240;
+  }
+
+  .framed > :global(li:last-child) {
+    --at-apply: 'brush-bottom-thin-820 border-b border-transparent';
+  }
+
+  .compact > :global(li:first-child) {
+    --brush-top: none;
+    border-top: 0;
+  }
+</style>

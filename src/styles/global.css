@@ -1,211 +1,98 @@
-:root {
-  --uno-colors-primary: theme('colors.primary');
-  --uno-colors-background: theme('colors.background');
-  --uno-fonts-ui: theme('fontFamily.ui');
-  --uno-colors-shadow: theme('colors.shadow');
-
-  /* sumi-ê palette — light (washi paper) */
-  --ink: #1c1b18;
-  --ink-strong: #141310;
-  --paper: #f4f0e6;
-  --muted: #57534a;
-  --faint: #8f8a7c;
-  --nav-muted: #6e6a5e;
-  --line: rgba(28, 27, 24, 0.35);
-  --code-bg: #ece7d8;
-  --code-border: rgba(28, 27, 24, 0.45);
-  --code-inline-bg: rgba(28, 27, 24, 0.07);
-  --code-inline-border: rgba(28, 27, 24, 0.25);
-  --body-text: #33302a;
+@property --brush-top {
+  syntax: '*';
+  inherits: false;
 }
 
-html.dark {
-  /* sumi-ê palette — dark (white ink on night) */
-  --ink: #e9e5d8;
-  --ink-strong: #f4f1e8;
-  --paper: #121212;
-  --muted: #a5a193;
-  --faint: #6b675c;
-  --nav-muted: #8d897c;
-  --line: rgba(233, 229, 216, 0.3);
-  --code-bg: #1c1c1c;
-  --code-border: rgba(233, 229, 216, 0.35);
-  --code-inline-bg: rgba(233, 229, 216, 0.08);
-  --code-inline-border: rgba(233, 229, 216, 0.3);
-  --body-text: #cfcaba;
+@property --brush-top-x {
+  syntax: '*';
+  inherits: false;
+}
+
+@property --brush-bottom {
+  syntax: '*';
+  inherits: false;
+}
+
+@property --brush-bottom-x {
+  syntax: '*';
+  inherits: false;
+}
+
+:root {
+  --line-bold: url('../assets/sumie/linha-forte.png');
+  --line-thin: url('../assets/sumie/linha-fina.png');
+  --line-vertical: url('../assets/sumie/linha-vert.png');
+
+  --astro-code-foreground: theme('colors.ink');
+  --astro-code-background: theme('colors.wash');
+  --astro-code-token-keyword: theme('colors.accent');
+  --astro-code-token-constant: theme('colors.accent');
+  --astro-code-token-comment: theme('colors.quiet');
+  --astro-code-token-string: theme('colors.ink');
+  --astro-code-token-string-expression: theme('colors.ink');
+  --astro-code-token-parameter: theme('colors.ink');
+  --astro-code-token-function: theme('colors.ink');
+  --astro-code-token-punctuation: theme('colors.ink');
+  --astro-code-token-link: theme('colors.ink');
+}
+
+.dark {
+  --line-bold: url('../assets/sumie/linha-forte-claro.png');
+  --line-thin: url('../assets/sumie/linha-fina-claro.png');
+  --line-vertical: url('../assets/sumie/linha-vert-claro.png');
 }
 
 html {
-  --at-apply: antialiased;
-  --at-apply: 'bg-background c-primary font-ui';
-
-  /* washi paper grain (light theme only) */
-  background-image:
-    radial-gradient(rgba(28, 27, 24, 0.028) 1px, transparent 1px),
-    radial-gradient(rgba(28, 27, 24, 0.02) 1px, transparent 1px);
-  background-size:
-    7px 7px,
-    11px 11px;
-  background-position:
-    0 0,
-    4px 6px;
+  --at-apply: 'bg-paper c-body antialiased scroll-smooth';
+  color-scheme: light;
 }
 
 html.dark {
-  background-image: none;
+  color-scheme: dark;
 }
 
-:where(a):not(.not-underline-hover) {
-  --at-apply: 'ease-in-out duration-300ms';
-  color: inherit;
+body {
+  --at-apply: 'relative min-h-100vh flex flex-col overflow-x-hidden px-5 pt-6 pb-8 font-text text-18px lh-[1.65] md:(pt-9 pb-11)';
 }
 
-:where(a):not(.not-underline-hover):hover {
-  opacity: 0.6;
+@media (min-width: 721px) {
+  body {
+    padding-inline: max(32px, calc((100vw - 1040px) / 2 + 32px));
+  }
 }
 
-/* ===== post list item ===== */
-.post-item {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 26px 0;
-  border-top: 1.5px solid var(--line);
+/* washi paper fibre */
+body::before {
+  --at-apply: 'content-empty fixed inset-0 z--1 pointer-events-none op-30 dark:op-12';
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.12 .2' numOctaves='4' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .44 0 0 0 0 .32 .55 0 0 0 -.21'/%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23a)'/%3E%3C/svg%3E");
 }
 
-.post-item-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
+[hidden] {
+  display: none !important;
 }
 
-.post-item-title {
-  font-family: 'Yuji Syuku', serif;
-  font-size: 28px;
-  line-height: 1.35;
-  color: var(--ink-strong);
-  text-decoration: none;
+:is(a, button):focus-visible {
+  --at-apply: 'outline-2 outline-solid outline-accent outline-offset-5';
 }
 
-.post-item-date {
-  font-size: 16px;
-  color: var(--faint);
-  white-space: nowrap;
+.mountains {
+  --at-apply: 'absolute bottom-0 z--1 max-w-none pointer-events-none dark:(invert-93 sepia-12)';
+  animation: mist 2.4s ease-out both;
 }
 
-.post-item-desc {
-  margin: 0;
-  font-size: 18px;
-  color: var(--muted);
+@keyframes mist {
+  from {
+    opacity: 0;
+  }
 }
 
-/* ===== tag pill ===== */
-.tag-pill {
-  align-self: flex-start;
-  display: inline-block;
-  font-size: 16px;
-  color: var(--ink);
-  text-decoration: none;
-  border: 1.5px solid var(--ink);
-  padding: 0 12px;
-  border-radius: 999px;
-  transition: all 0.3s ease-in-out;
-}
-
-.tag-pill:hover {
-  background: var(--ink);
-  color: var(--paper);
-  opacity: 1;
-}
-
-/* ===== brush stroke divider ===== */
-.brush-stroke {
-  stroke: var(--ink);
-}
-
-/* ===== reading typography (post body / prose) ===== */
-.prose {
-  font-family: 'Shippori Mincho', serif;
-  font-size: 19px;
-  line-height: 1.95;
-  color: var(--body-text);
-  max-width: 640px;
-  width: 100%;
-  margin-inline: auto;
-}
-
-.prose :where(h1, h2, h3, h4) {
-  font-family: 'Yuji Syuku', serif;
-  font-weight: 400;
-  color: var(--ink-strong);
-}
-
-.prose :where(h2) {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 28px;
-}
-
-.prose :where(h2)::before {
-  content: '';
-  width: 10px;
-  height: 10px;
-  background: var(--ink);
-  border-radius: 50%;
-  display: inline-block;
-  flex-shrink: 0;
-}
-
-.prose :where(strong) {
-  color: var(--ink-strong);
-}
-
-.prose :where(blockquote) {
-  margin: 0;
-  padding: 4px 0 4px 22px;
-  border-left: 3px solid var(--ink);
-  color: var(--muted);
-  font-style: italic;
-}
-
-.prose :where(:not(pre) > code) {
-  font-family: ui-monospace, 'JetBrains Mono', monospace;
-  font-size: 16px;
-  background: var(--code-inline-bg) !important;
-  border: 1px solid var(--code-inline-border);
-  padding: 1px 8px !important;
-  border-radius: 4px;
-  color: var(--ink) !important;
-  white-space: normal;
-}
-
-.prose :where(pre) {
-  background: var(--code-bg) !important;
-  border: 1.5px solid var(--code-border);
-  padding: 20px 24px;
-  font-size: 15px;
-  line-height: 1.7;
-  border-radius: 2px;
-}
-
-.prose :where(pre) code,
-.prose :where(pre) span {
-  font-family: ui-monospace, 'JetBrains Mono', monospace;
-}
-
-/* light theme: flat ink code, like sumi on paper (shiki's dark token colors are unreadable on washi) */
-html:not(.dark) .prose pre,
-html:not(.dark) .prose pre code,
-html:not(.dark) .prose pre span {
-  color: var(--ink) !important;
-}
-
-.prose :where(a) {
-  color: var(--ink-strong);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-thickness: 1.5px;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }

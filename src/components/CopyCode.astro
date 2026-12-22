@@ -1,0 +1,38 @@
+<template id="copy-code">
+  <div class="code-block group rounded-1 bg-wash">
+    <button class="copy-button" type="button" data-label="Copiar" data-copied="Copiado" data-failed="Não copiou"
+      >Copiar</button
+    >
+  </div>
+</template>
+
+<script>
+  const FEEDBACK_MS = 1500
+  const resets = new WeakMap<HTMLButtonElement, number>()
+  const template = document.querySelector<HTMLTemplateElement>('#copy-code')
+
+  function addCopyButton(pre: Element) {
+    const block = template?.content.cloneNode(true)
+    if (block instanceof DocumentFragment) {
+      const button = block.querySelector('button')
+      pre.before(block)
+      button?.before(pre)
+      button?.addEventListener('click', () => copy(button, pre.textContent))
+    }
+  }
+
+  async function copy(button: HTMLButtonElement, text: string) {
+    const { label = '', copied = '', failed = '' } = button.dataset
+    button.textContent = await navigator.clipboard.writeText(text).then(
+      () => copied,
+      () => failed,
+    )
+    clearTimeout(resets.get(button))
+    resets.set(
+      button,
+      window.setTimeout(() => button.replaceChildren(label), FEEDBACK_MS),
+    )
+  }
+
+  document.querySelectorAll('.prose pre').forEach(addCopyButton)
+</script>

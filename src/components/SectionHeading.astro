@@ -1,0 +1,19 @@
+---
+interface Props {
+  title: string
+  href?: string
+}
+
+const { title, href } = Astro.props
+---
+
+<div class="flex items-baseline justify-between gap-3 pb-3.5">
+  <h2 class="display text-30px lh-[1.2] tracking--.045em">{title}</h2>
+  {
+    href && (
+      <a class="quiet-link whitespace-nowrap text-17px" href={href}>
+        Ver todos
+      </a>
+    )
+  }
+</div>

@@ -2,104 +2,41 @@
 import type { GetStaticPaths, InferGetStaticPropsType } from 'astro'
 import { render } from 'astro:content'
 import Comments from '~/components/Comments.astro'
-import Pagination from '~/components/Pagination.astro'
-import SiteSeo from '~/components/SiteSeo.astro'
+import CopyCode from '~/components/CopyCode.astro'
+import Seal from '~/components/Seal.astro'
+import TableOfContents from '~/components/TableOfContents.astro'
 import LayoutDefault from '~/layouts/LayoutDefault.astro'
-import LayoutPost from '~/layouts/LayoutPost.astro'
-import { getPosts } from '~/utils'
+import { formatDate, getPosts } from '~/utils'
 
 export const getStaticPaths = (async () => {
   const posts = await getPosts()
-  return posts.map((post, idx) => {
-    const prev = posts[idx - 1]
-    const next = posts[idx + 1]
-    return {
-      params: { slug: post.id },
-      props: { entry: post, next, prev },
-    }
-  })
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }))
 }) satisfies GetStaticPaths
 
-// type Params = InferGetStaticParamsType<typeof getStaticPaths>
 type Props = InferGetStaticPropsType<typeof getStaticPaths>
 
-const { entry, prev, next } = Astro.props
-const { Content } = await render(entry)
-const { translate: t } = Astro.locals
-
-function getUrl(slug: string) {
-  return `/posts/${slug}`
-}
+const { post } = Astro.props
+const { title, description, pubDate, category } = post.data
+const { Content, headings } = await render(post)
 ---
 
-<LayoutDefault>
-  <SiteSeo slot="seo" title={entry.data.title} desc={entry.data.description} banner={entry.data.banner} />
-
-  <LayoutPost post={entry}>
-    <Content />
-  </LayoutPost>
-
-  <Pagination
-    showLeft={Boolean(prev)}
-    leftTitle={`${t('prev_post')}: ${prev?.data.title}`}
-    leftUrl={getUrl(prev?.id)}
-    showRight={Boolean(next)}
-    rightTitle={`${t('next_post')}: ${next?.data.title}`}
-    rightUrl={getUrl(next?.id)}
-    showPageCount={false}
-  />
-  <!-- BUG 这里使用 client:visible 会导致构建失败。ref: https://github.com/withastro/astro/issues/7329 -->
-  <Comments post={entry} />
+<LayoutDefault title={title} description={description}>
+  <article class="justify-between gap-x-14 pt-13 md:(grid grid-cols-[minmax(0,680px)_220px] pt-20)">
+    <header class="brush brush-bottom-bold-500 col-span-full mb-10 border-b border-transparent pb-9">
+      <h1 class="display max-w-13em text-[clamp(34px,4.6vw,50px)] lh-[1.18] tracking--.075em text-balance">{title}</h1>
+      <p class="meta mt-4.5 text-14.5px">
+        <time datetime={pubDate.toISOString().slice(0, 10)}>{formatDate(pubDate)}</time>, {category}
+      </p>
+    </header>
+    <div class="prose min-w-0 text-19px lt-md:(text-18px prose-h2:text-29px prose-pre:px-4 prose-pre:text-14px)">
+      <Content />
+    </div>
+    <TableOfContents headings={headings} />
+    <div class="mt-16 flex items-center justify-between">
+      <a class="quiet-link" href="/posts/">Todos os posts</a>
+      <Seal />
+    </div>
+  </article>
+  <Comments post={post} />
+  <CopyCode />
 </LayoutDefault>
-
-<script>
-  import '@github/clipboard-copy-element'
-
-  document.addEventListener('clipboard-copy', (event) => {
-    const target = event.target as HTMLElement
-    const icon = target.querySelector('.icon') as HTMLElement
-    icon.classList.replace('i-mdi-content-copy', 'i-mdi-check')
-    setTimeout(() => {
-      icon.classList.replace('i-mdi-check', 'i-mdi-content-copy')
-    }, 1500)
-  })
-
-  const codeBlocks = Array.from(document.querySelectorAll('pre'))
-  const icon = "<div class='i-mdi-content-copy icon text-white'></div>"
-  for (const codeBlock of codeBlocks) {
-    const wrapper = document.createElement('div')
-    wrapper.className = 'code-container'
-
-    const copyButton = document.createElement('clipboard-copy')
-    const code = codeBlock.querySelector('code')
-    copyButton.value = code?.textContent ?? ''
-    copyButton.className = 'clipboard-copy'
-    copyButton.innerHTML = icon
-
-    codeBlock.appendChild(copyButton)
-
-    codeBlock.parentNode?.insertBefore(wrapper, codeBlock)
-    wrapper.appendChild(codeBlock)
-  }
-</script>
-
-<style is:global>
-  .code-container {
-    position: relative;
-  }
-  .clipboard-copy {
-    position: absolute;
-    top: 0.5rem;
-    right: 0.5rem;
-    width: 1.75rem;
-    height: 1.75rem;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    border-radius: 0.25rem;
-  }
-
-  .clipboard-copy:hover {
-    background-color: #30363d;
-  }
-</style>

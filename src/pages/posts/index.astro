@@ -1,0 +1,51 @@
+---
+import mountains from '~/assets/sumie/montes-posts.png'
+import BrushRows from '~/components/BrushRows.astro'
+import PageHeading from '~/components/PageHeading.astro'
+import Row from '~/components/Row.astro'
+import LayoutDefault from '~/layouts/LayoutDefault.astro'
+import { formatDay, getPosts } from '~/utils'
+
+const intro = 'Anotações de estudo e soluções comentadas.'
+const postsByYear = Map.groupBy(await getPosts(), (post) => post.data.pubDate.getUTCFullYear())
+---
+
+<LayoutDefault title="Posts" description={intro}>
+  <PageHeading title="Posts" intro={intro} image={mountains} />
+
+  {
+    [...postsByYear].map(([year, posts]) => (
+      <section class="year brush grid border-t border-transparent md:grid-cols-[96px_minmax(0,1fr)]">
+        <h2 class="display pt-2.5 text-22px lh-[1.25] tracking--.045em">{year}</h2>
+        <BrushRows compact>
+          {posts.map(({ id, data }) => (
+            <li>
+              <Row
+                href={`/posts/${id}/`}
+                title={data.title}
+                summary={data.description}
+                label={data.category}
+                date={formatDay(data.pubDate)}
+                compact
+              />
+            </li>
+          ))}
+        </BrushRows>
+      </section>
+    ))
+  }
+</LayoutDefault>
+
+<style>
+  .year {
+    --at-apply: brush-top-bold-240;
+  }
+
+  .year:nth-of-type(2n) {
+    --at-apply: brush-top-bold-980;
+  }
+
+  .year:last-child {
+    --at-apply: 'brush-top-bold-620 brush-bottom-thin-300 border-b border-transparent';
+  }
+</style>

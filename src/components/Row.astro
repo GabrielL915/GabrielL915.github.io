@@ -1,0 +1,37 @@
+---
+interface Props {
+  href: string
+  title: string
+  summary?: string
+  label: string
+  date: string
+  compact?: boolean
+  external?: boolean
+}
+
+const { href, title, summary, label, date, compact = false, external = false } = Astro.props
+---
+
+<a
+  class:list={[
+    'group grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-8 gap-y-1',
+    compact ? 'py-11px md:grid-cols-[minmax(0,1fr)_110px_64px]' : 'py-15px md:grid-cols-[minmax(0,1fr)_250px_48px]',
+  ]}
+  href={href}
+  target={external ? '_blank' : undefined}
+  rel={external ? 'noopener' : undefined}
+>
+  <div class="col-span-full md:col-span-1">
+    <h3
+      class:list={[
+        'c-ink font-600 lh-[1.35] transition-colors group-hover:c-accent',
+        compact ? 'text-18px' : 'text-20px',
+      ]}
+    >
+      {title}
+    </h3>
+    {summary && <p class:list={['lh-[1.5]', compact ? 'text-16px' : 'text-17px']}>{summary}</p>}
+  </div>
+  <span class="meta">{label}</span>
+  <span class="meta text-right">{date}</span>
+</a>

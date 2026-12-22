@@ -1,46 +1,21 @@
 ---
-import { themeConfig } from '~/.config'
-
 const year = new Date().getFullYear()
-
-const { website, author, footer } = themeConfig.site
-
-function parseFooter(str: string) {
-  str = str.replace(/%author/g, author)
-  str = str.replace(/%website/g, website)
-  str = str.replace(/%year/g, year.toString())
-  return str
-}
 ---
 
-<div class="footer-row">
-  {footer.length && footer.map((str) => <p set:html={parseFooter(str)} />)}
-</div>
-
-<style>
-  .footer-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
-    flex-wrap: wrap;
-    font-size: 16px;
-    color: var(--faint);
-  }
-
-  .footer-row p {
-    margin: 0;
-  }
-
-  .footer-row :global(a) {
-    color: var(--faint);
-    text-decoration: none;
-    border-bottom: 1.5px solid var(--faint);
-    transition: color 0.3s ease-in-out;
-  }
-
-  .footer-row :global(a:hover) {
-    color: var(--ink);
-    opacity: 1;
-  }
-</style>
+<footer class="mt-104px flex flex-wrap items-center justify-between gap-x-5 gap-y-3 text-16px c-quiet">
+  <span class="flex items-center gap-2.5">
+    <svg class="h-30px w-30px flex-none c-ink" viewBox="0 0 200 200" fill="currentColor" aria-hidden="true">
+      <path
+        d="M100 44C105 44 109 43 111.500 40.500C114 36 113.500 30 109.500 25C117 28 121.500 35 122 43C123 47 127 49 132 51C156 58 181 77 198 110C182 99 164 96 149 102C134 108 123 119 114 133C110 139 105 142 102 143L98 143C95 142 90 139 86 133C77 119 66 108 51 102C36 96 18 99 2 110C19 77 44 58 68 51C73 49 77 47 78 43C78.500 35 83 28 90.500 25C86.500 30 86 36 88.500 40.500C91 43 95 44 100 44Z"
+      ></path>
+      <path d="M97 140C98 158 100 174 108 196C106 174 103.500 158 103 140Z"></path>
+    </svg>
+    © {year} Gabriel Luiz
+  </span>
+  <a
+    class="whitespace-nowrap"
+    href="https://github.com/GabrielL915/GabrielL915.github.io"
+    target="_blank"
+    rel="noopener">Código deste site</a
+  >
+</footer>

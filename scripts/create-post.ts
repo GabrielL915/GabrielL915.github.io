@@ -34,12 +34,12 @@ async function createPost(): Promise<void> {
   const fullPath: string = path.join(targetDir, `${filename}${ext}`)
 
   const frontmatter = `---
-  title: ${filename}
-  pubDate: ${getDate()}
-  categories: []
-  description: ''
-  ---
-  `
+title: ${filename}
+pubDate: ${getDate()}
+category: ''
+description: ''
+---
+`
 
   try {
     fs.writeFileSync(fullPath, frontmatter)
