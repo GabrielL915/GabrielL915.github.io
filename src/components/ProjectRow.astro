@@ -1,0 +1,23 @@
+---
+import type { Project } from '~/data/projects'
+import Row from '~/components/Row.astro'
+import { projectUrl } from '~/data/projects'
+
+interface Props {
+  project: Project
+  hidden: boolean
+}
+
+const { project, hidden } = Astro.props
+---
+
+<li data-repo={project.repo} hidden={hidden}>
+  <Row
+    href={projectUrl(project)}
+    title={project.name}
+    summary={project.summary}
+    label={project.tech.join(', ')}
+    date={String(project.year)}
+    external
+  />
+</li>

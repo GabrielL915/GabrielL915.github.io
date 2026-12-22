@@ -1,0 +1,18 @@
+---
+import type { ImageMetadata } from 'astro'
+import { Image } from 'astro:assets'
+
+interface Props {
+  title: string
+  intro: string
+  image: ImageMetadata
+}
+
+const { title, intro, image } = Astro.props
+---
+
+<div class="relative pb-150px pt-84px md:(pb-72px pt-112px)">
+  <Image class="mountains right-0 w-360px md:w-560px" src={image} alt="" loading="eager" />
+  <h1 class="display text-46px lh-[1.2] tracking--.06em">{title}</h1>
+  <p class="mt-1.5 max-w-19em">{intro}</p>
+</div>

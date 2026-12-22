@@ -1,185 +1,36 @@
 ---
-import { themeConfig } from '~/.config'
+import { Font } from 'astro:assets'
 import SiteFooter from '~/components/SiteFooter.astro'
 import SiteNavigation from '~/components/SiteNavigation.astro'
-import SiteTitle from '~/components/SiteTitle.astro'
 import SiteSeo from '~/components/SiteSeo.astro'
-import Analytics from '~/components/Analytics.astro'
 import '~/styles/global.css'
 
 interface Props {
-  sideLabel?: string
+  title?: string
+  description?: string
 }
 
-const pathname = Astro.url.pathname.replace(/\/$/, '') || '/'
-const isPosts = pathname === '/' || /^\/\d+$/.test(pathname) || pathname.startsWith('/posts')
-const defaultLabel = isPosts ? 'posts' : pathname.split('/')[1]
-
-const { sideLabel = defaultLabel } = Astro.props
-const lang = themeConfig.appearance.locale ?? 'en-us'
-const defaultTheme = themeConfig.appearance.theme
-const dark = defaultTheme === 'dark'
+const { title, description } = Astro.props
 ---
 
-<html lang={lang} class:list={['animation-prepared', { dark }]}>
+<html lang="pt-BR" class="dark">
   <head>
-    <slot name="seo"> <SiteSeo /> </slot>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&family=Zen+Kurenaido&family=Shippori+Mincho:wght@400;500;700&display=swap"
-      rel="stylesheet"
-    />
-    <script is:inline define:vars={{ defaultTheme }}>
-      const theme = localStorage.getItem('theme') || defaultTheme
-      document.documentElement.classList.toggle('dark', theme === 'dark')
+    <SiteSeo title={title} desc={description} />
+    <Font cssVariable="--font-display" preload />
+    <Font cssVariable="--font-text" preload={[{ weight: '400' }]} />
+    <Font cssVariable="--font-mono" />
+    <script is:inline>
+      document.documentElement.classList.toggle('dark', localStorage.getItem('theme') !== 'light')
     </script>
-    <Analytics />
   </head>
 
-  <body class="relative min-h-100vh max-w-860px min-w-320px mx-a flex flex-col" p="x-6 md:x-16 t-10 b-11">
-    <span class="vertical-label" aria-hidden="true">{sideLabel}</span>
-    <header class="transition-swup-header flex items-center justify-between gap-x-6 gap-y-4 flex-wrap">
-      <SiteTitle />
+  <body>
+    <header class="relative z-2 flex">
       <SiteNavigation />
     </header>
-
-    <main class="transition-swup-main outline-none flex-1 flex flex-col" p="y-10">
+    <main class="flex-1">
       <slot />
     </main>
-
-    <footer class="transition-swup-footer flex flex-col gap-3.5 pt-6">
-      <svg width="220" height="12" viewBox="0 0 220 12" aria-hidden="true">
-        <path
-          class="brush-stroke"
-          d="M3 7 C 45 3, 90 10, 135 6 S 195 5, 217 7"
-          fill="none"
-          stroke-width="3"
-          stroke-linecap="round"
-          opacity="0.85"></path>
-      </svg>
-      <SiteFooter />
-    </footer>
-
-    <script>
-      document.addEventListener('animationend', removeAnimation, false)
-      function removeAnimation() {
-        document.documentElement.classList.remove('animation-prepared')
-        document.removeEventListener('animationend', removeAnimation, false)
-      }
-
-      document.addEventListener('click', (event) => {
-        const target = event.target as HTMLElement
-        if (!target.closest('[data-theme-toggle]')) {
-          return
-        }
-        const isDark = document.documentElement.classList.toggle('dark')
-        localStorage.setItem('theme', isDark ? 'dark' : 'light')
-      })
-
-      // o swup só troca o <main>; nav ativo e label vertical precisam atualizar via JS
-      function updateActiveNav() {
-        const pathname = location.pathname.replace(/\/$/, '') || '/'
-        const isPosts = pathname === '/' || /^\/\d+$/.test(pathname) || pathname.startsWith('/posts')
-        document.querySelectorAll<HTMLAnchorElement>('header nav a.nav-link:not([target])').forEach((a) => {
-          const link = a.getAttribute('href')?.replace(/\/$/, '') || '/'
-          let active = pathname === link || pathname.startsWith(`${link}/`)
-          if (link === '/') {
-            active = isPosts
-          }
-          a.classList.toggle('active', active)
-        })
-        const label = document.querySelector('.vertical-label')
-        if (label) {
-          const section = pathname.split('/')[1]
-          label.textContent = isPosts ? 'posts' : section
-        }
-      }
-
-      // sempre animar as transições de página, mesmo com "reduzir movimento" ativo no SO
-      // (o SwupA11yPlugin v5 passou a respeitar prefers-reduced-motion por padrão)
-      const swupPoll = setInterval(() => {
-        const swup = (window as any).swup
-        if (!swup) {
-          return
-        }
-        const a11y = swup.findPlugin('SwupA11yPlugin') as any
-        if (a11y?.options) {
-          a11y.options.respectReducedMotion = false
-        }
-        swup.hooks.on('page:view', updateActiveNav)
-        clearInterval(swupPoll)
-      }, 200)
-    </script>
-    <style>
-      /* label vertical logo após a borda direita da área de conteúdo */
-      .vertical-label {
-        position: absolute;
-        top: 104px;
-        left: 100%;
-        margin-left: 28px;
-        writing-mode: vertical-rl;
-        font-size: 20px;
-        letter-spacing: 9px;
-        color: var(--faint);
-        pointer-events: none;
-      }
-
-      @media (max-width: 1023px) {
-        .vertical-label {
-          display: none;
-        }
-      }
-
-      /* 页面首次加载动画 */
-      html.animation-prepared .transition-swup-header,
-      html.animation-prepared .transition-swup-footer {
-        animation: fade-in-down 1s linear 1;
-        --at-apply: 'lg-animate-name-fade-in-left';
-      }
-
-      html.animation-prepared .transition-swup-main {
-        animation: fade-in-down 1s linear 1;
-      }
-
-      @keyframes fade-in-left {
-        0% {
-          opacity: 0;
-          transform: translateX(1rem);
-        }
-
-        100% {
-          opacity: 1;
-          transform: translateX(0);
-        }
-      }
-
-      @keyframes fade-in-down {
-        0% {
-          transform: translateY(-1rem);
-          opacity: 0;
-        }
-        100% {
-          transform: translateY(0);
-          opacity: 1;
-        }
-      }
-
-      /* 页面过渡动画 */
-      html.is-animating .transition-swup-main {
-        opacity: 0;
-        transform: translateY(-1rem);
-      }
-      html.is-leaving .transition-swup-main {
-        opacity: 0;
-        transform: translateY(1rem);
-      }
-      .transition-swup-main {
-        transition-duration: 0.5s;
-        transition-timing-function: linear;
-        transform: translateY(0);
-        opacity: 1;
-      }
-    </style>
+    <SiteFooter />
   </body>
 </html>

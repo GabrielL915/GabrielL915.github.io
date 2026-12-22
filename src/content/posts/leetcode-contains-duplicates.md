@@ -1,15 +1,13 @@
 ---
-  title: LeetCode — Contains Duplicate
-  pubDate: 2025-12-26
-  categories: [leetcode,]
-  description: 'Desafio LeetCode'
+title: LeetCode — Contains Duplicate
+pubDate: 2025-12-26
+category: leetcode
+description: Como descobrir se um array tem valores repetidos.
 ---
 
 Este é o meu primeiro post sobre LeetCode. Pretendo fazer mais no futuro.
 
 Esse desafio é bem tranquilo, mas como estou voltando a escrever depois de um tempo, achei melhor começar com algo mais simples de resolver.
-
----
 
 ## Descrição do problema
 
@@ -22,8 +20,6 @@ pede o seguinte:
 Dado um array de inteiros `nums`, retorne `true` se algum valor aparecer pelo menos duas vezes.
 
 Caso todos os elementos sejam distintos, retorne `false`.
-
----
 
 ### Exemplos
 
@@ -44,14 +40,10 @@ Input: nums = [1, 1, 1, 3, 3, 4, 3, 2, 4, 2]
 Output: true
 ```
 
----
-
 ### Constraints
 
 - `1 <= nums.length <= 10⁵`
 - `10⁹ <= nums[i] <= 10⁹`
-
----
 
 Então, a primeira coisa que passou pela minha cabeça ao resolver esse desafio foi usar um `filter` junto com `indexOf` para detectar duplicatas, como neste trecho de código:
 
@@ -70,8 +62,6 @@ Se você olhar para este gráfico de **Big O**, dá para entender o motivo:
 
 Minha solução se encaixa em **O(n²)**, que, bem… como o gráfico mostra, é péssimo.
 
----
-
 ### Mas por que ela é O(n²)?
 
 É bem simples:
@@ -82,8 +72,6 @@ Minha solução se encaixa em **O(n²)**, que, bem… como o gráfico mostra, é
 Como o `indexOf` é chamado para cada elemento do array, o custo total acaba sendo **O(n²)**.
 
 Por isso, esse código não serve para arrays grandes e acaba estourando o limite de tempo do LeetCode.
-
----
 
 ## Solução que passou
 
@@ -103,7 +91,5 @@ function containsDuplicate(nums: number[]): boolean {
 ### Complexidade
 
 A complexidade dessa solução é **O(N)**, pois percorremos o array apenas uma vez.
-
----
 
 E é isso 👍

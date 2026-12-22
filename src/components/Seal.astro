@@ -1,0 +1,20 @@
+---
+interface Props {
+  class?: string
+}
+---
+
+<span class:list={['seal', Astro.props.class]} aria-hidden="true">GL</span>
+<svg class="absolute h-0 w-0" aria-hidden="true">
+  <filter id="rough">
+    <feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="4"></feTurbulence>
+    <feDisplacementMap in="SourceGraphic" scale="2.5"></feDisplacementMap>
+  </filter>
+</svg>
+
+<style>
+  .seal {
+    --at-apply: 'grid h-11 w-11 shrink-0 place-items-center rounded-3px bg-accent font-display text-20px c-paper lh-[1] tracking--.04em rotate--3';
+    filter: url(#rough);
+  }
+</style>

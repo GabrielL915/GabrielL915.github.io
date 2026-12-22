@@ -1,0 +1,43 @@
+---
+import type { MarkdownHeading } from 'astro'
+
+interface Props {
+  headings: MarkdownHeading[]
+}
+
+const headings = Astro.props.headings.filter(({ depth }) => depth === 2 || depth === 3)
+---
+
+<aside class="hidden md:block">
+  {
+    headings.length > 0 && (
+      <nav class="sticky top-10 text-16px lh-[1.4]" aria-labelledby="toc-title">
+        <p id="toc-title" class="mb-2 font-600 c-ink">
+          Neste post
+        </p>
+        {headings.map(({ slug, text }) => (
+          <a class="block py-1.5 c-quiet aria-[current=true]:c-accent" href={`#${slug}`} data-toc-link>
+            {text}
+          </a>
+        ))}
+      </nav>
+    )
+  }
+</aside>
+
+<script>
+  const READING_LINE = 140
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'))
+  const headings = links.map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))))
+
+  function markCurrent() {
+    const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 4
+    const current = atEnd
+      ? links.length - 1
+      : headings.findLastIndex((heading) => heading && heading.getBoundingClientRect().top < READING_LINE)
+    links.forEach((link, i) => link.setAttribute('aria-current', String(i === current)))
+  }
+
+  addEventListener('scroll', markCurrent, { passive: true })
+  markCurrent()
+</script>

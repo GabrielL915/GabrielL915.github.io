@@ -1,0 +1,75 @@
+---
+import { Image } from 'astro:assets'
+import mountains from '~/assets/sumie/montes-altos.png'
+import BrushRows from '~/components/BrushRows.astro'
+import PickProjects from '~/components/PickProjects.astro'
+import ProjectRow from '~/components/ProjectRow.astro'
+import Row from '~/components/Row.astro'
+import Seal from '~/components/Seal.astro'
+import SectionHeading from '~/components/SectionHeading.astro'
+import { PICKED_COUNT, projects } from '~/data/projects'
+import LayoutDefault from '~/layouts/LayoutDefault.astro'
+import { getPosts } from '~/utils'
+
+const RECENT_COUNT = 3
+const recentPosts = (await getPosts()).slice(0, RECENT_COUNT)
+---
+
+<LayoutDefault>
+  <div class="hero">
+    <Image
+      class="mountains right-[calc(50%-50vw)] w-900px md:w-[max(1500px,100vw)]"
+      src={mountains}
+      alt=""
+      loading="eager"
+      fetchpriority="high"
+    />
+    <h1 class="display max-w-9.5em text-[clamp(32px,3.7vw,46px)] lh-[1.3] tracking--.07em text-balance">
+      Gosto de construir coisas.
+    </h1>
+    <p class="mt-5 max-w-23em">
+      <strong class="display mb-1 block text-22px lh-[1.3] tracking--.045em">Sou Gabriel Luiz.</strong>
+      Uso este espaço para guardar meus projetos e, às vezes, falar um pouco sobre eles.
+    </p>
+    <Seal class="absolute bottom-225px right-6px md:(bottom-400px right-3) xl:(bottom-470px right-120px)" />
+  </div>
+
+  <section class="mt-10 md:mt-16">
+    <SectionHeading title="Projetos selecionados" href="/projects/" />
+    <BrushRows data-projects="picked">
+      {projects.map((project, i) => <ProjectRow project={project} hidden={i >= PICKED_COUNT} />)}
+    </BrushRows>
+    <PickProjects />
+  </section>
+
+  <section class="mt-104px">
+    <SectionHeading title="Posts recentes" href="/posts/" />
+    <BrushRows>
+      {
+        recentPosts.map(({ id, data }) => (
+          <li>
+            <Row
+              href={`/posts/${id}/`}
+              title={data.title}
+              summary={data.description}
+              label={data.category}
+              date={String(data.pubDate.getUTCFullYear())}
+            />
+          </li>
+        ))
+      }
+    </BrushRows>
+  </section>
+</LayoutDefault>
+
+<style>
+  .hero {
+    --at-apply: 'relative pt-72px pb-250px md:pb-480px lg:(min-h-[min(660px,calc(100svh-80px))] pb-24)';
+  }
+
+  @media (min-width: 1191px) {
+    .hero {
+      padding-top: calc(clamp(48px, 100svh - 690px, 110px) + min(10svh, 90px));
+    }
+  }
+</style>
