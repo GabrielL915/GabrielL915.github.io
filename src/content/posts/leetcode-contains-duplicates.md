@@ -43,7 +43,7 @@ Output: true
 ### Constraints
 
 - `1 <= nums.length <= 10⁵`
-- `10⁹ <= nums[i] <= 10⁹`
+- `-10⁹ <= nums[i] <= 10⁹`
 
 Então, a primeira coisa que passou pela minha cabeça ao resolver esse desafio foi usar um `filter` junto com `indexOf` para detectar duplicatas, como neste trecho de código:
 

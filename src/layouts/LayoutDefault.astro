@@ -9,9 +9,10 @@ import '~/styles/global.css'
 interface Props {
   title?: string
   description?: string
+  banner?: ImageMetadata
 }
 
-const { title, description } = Astro.props
+const { title, description, banner } = Astro.props
 ---
 
 <html lang="pt-BR" class="dark">
@@ -24,7 +25,7 @@ const { title, description } = Astro.props
         navigation: auto;
       }
     </style>
-    <SiteSeo title={title} desc={description} />
+    <SiteSeo title={title} desc={description} banner={banner} />
     <Font cssVariable="--font-display" preload />
     <Font cssVariable="--font-text" preload={[{ weight: '400' }]} />
     <Font cssVariable="--font-mono" />

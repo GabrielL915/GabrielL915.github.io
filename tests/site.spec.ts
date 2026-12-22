@@ -37,6 +37,31 @@ test('every internal link and image on every page works', async ({ visitor, path
     expect((await request.get(target)).status(), target).toBe(200)
 })
 
+test('the menu has the same links on every page and marks the current one', async ({ page, paths }) => {
+  for (const path of paths) {
+    await page.goto(path)
+    const menu = page.getByRole('navigation').first()
+    await expect(menu.getByRole('link')).toHaveText([
+      'Início',
+      'Posts',
+      'Projetos',
+      'GitHub',
+    ])
+    const current = await menu.locator('[aria-current=page]').getAttribute('href')
+    expect(path.startsWith(current!) && (current !== '/' || path === '/'), path).toBe(true)
+  }
+})
+
+test('every page is shared with its own address and an image that loads', async ({ page, paths, request }) => {
+  for (const path of paths) {
+    await page.goto(path)
+    const shared = (property: string) => page.locator(`meta[property="og:${property}"]`).getAttribute('content')
+    expect(new URL((await shared('url'))!).pathname).toBe(path)
+    const image = new URL((await shared('image'))!).pathname
+    expect((await request.get(image)).headers()['content-type'], image).toContain('image/')
+  }
+})
+
 for (const path of ['/archive/', '/categories/', '/categories/leetcode/']) {
   test(`the old address ${path} leads to the posts`, async ({ page }) => {
     await page.goto(path)

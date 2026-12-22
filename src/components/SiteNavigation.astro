@@ -6,16 +6,15 @@ const links = [
 ]
 
 const { pathname } = Astro.url
-const visibleLinks = pathname === '/' ? links.slice(1) : links
 
 function isCurrent(href: string) {
-  return href !== '/' && pathname.startsWith(href)
+  return href === '/' ? pathname === '/' : pathname.startsWith(href)
 }
 ---
 
 <nav class="flex items-center gap-[clamp(8px,calc((100vw-284px)/4),22px)] text-17px font-500 md:(ml-auto gap-7)">
   {
-    visibleLinks.map(({ label, href }) => (
+    links.map(({ label, href }) => (
       <a class="nav-link" href={href} aria-current={isCurrent(href) ? 'page' : undefined}>
         {label}
       </a>

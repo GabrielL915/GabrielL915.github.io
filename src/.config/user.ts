@@ -3,12 +3,11 @@ import type { UserConfig } from '~/types'
 export const userConfig: Partial<UserConfig> = {
   // Override the default config here
   // site: { title: "講評世界" },
-  // seo: { twitter: "@moeyua13" },
   site: {
     title: 'Gabriel Luiz',
-    subtitle: 'Portifolio',
+    subtitle: 'Portfólio',
     author: 'GabrielL915',
-    description: 'A portifolio',
+    description: 'Meus projetos e, às vezes, um pouco sobre eles.',
     website: 'https://gabriell915.github.io',
     socialLinks: [
       {
@@ -55,4 +54,5 @@ export const userConfig: Partial<UserConfig> = {
       ui: '"Zen Kurenaido", sans-serif',
     },
   },
+  seo: { twitter: '' },
 }

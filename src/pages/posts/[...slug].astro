@@ -16,11 +16,11 @@ export const getStaticPaths = (async () => {
 type Props = InferGetStaticPropsType<typeof getStaticPaths>
 
 const { post } = Astro.props
-const { title, description, pubDate, category } = post.data
+const { title, description, pubDate, category, banner } = post.data
 const { Content, headings } = await render(post)
 ---
 
-<LayoutDefault title={title} description={description}>
+<LayoutDefault title={title} description={description} banner={banner}>
   <article class="justify-between gap-x-14 pt-13 md:(grid grid-cols-[minmax(0,680px)_220px] pt-20)">
     <header class="brush brush-bottom-bold-500 col-span-full mb-10 border-b border-transparent pb-9">
       <h1 class="display max-w-13em text-[clamp(34px,4.6vw,50px)] lh-[1.18] tracking--.075em text-balance">{title}</h1>
