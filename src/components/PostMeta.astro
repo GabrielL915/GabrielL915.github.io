@@ -14,7 +14,7 @@ const categoryList = post.data.categories ?? []
 
 <header class="flex flex-col items-center text-center gap-3 pt-2 pb-6">
   <h1 class="post-heading">
-    <a class="not-underline-hover" href={`/posts/${post.slug}/`}>{post.data.title}</a>
+    <a class="not-underline-hover" href={`/posts/${post.id}/`}>{post.data.title}</a>
   </h1>
   <div class="post-meta-row">
     <time>{formatDate(post.data.pubDate)}</time>

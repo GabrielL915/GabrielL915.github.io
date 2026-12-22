@@ -1,7 +1,9 @@
-import { defineCollection, z } from 'astro:content'
+import { glob } from 'astro/loaders'
+import { z } from 'astro/zod'
+import { defineCollection } from 'astro:content'
 
 const posts = defineCollection({
-  type: 'content',
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/posts' }),
   schema: ({ image }) =>
     z.object({
       title: z.string(),
@@ -16,9 +18,16 @@ const posts = defineCollection({
       categories: z.array(z.string()),
       author: z.string().optional(),
       commentsUrl: z.string().optional(),
-      source: z.optional(z.object({ url: z.string(), title: z.string() })),
+      source: z.optional(z.object({
+        url: z.string(),
+        title: z.string(),
+      })),
       enclosure: z.optional(
-        z.object({ url: z.string(), length: z.number(), type: z.string() }),
+        z.object({
+          url: z.string(),
+          length: z.number(),
+          type: z.string(),
+        }),
       ),
     }),
 })

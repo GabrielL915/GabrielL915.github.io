@@ -8,11 +8,10 @@ import { themeConfig } from './src/.config'
 
 // https://astro.build/config
 export default defineConfig({
+  compressHTML: true,
   site: themeConfig.site.website,
   prefetch: true,
   markdown: {
-    remarkPlugins: [],
-    rehypePlugins: [],
     shikiConfig: {
       theme: 'dracula',
       wrap: true,

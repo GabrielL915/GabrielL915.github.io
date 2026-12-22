@@ -24,7 +24,9 @@ export async function getCategories() {
 export async function getPosts() {
   const posts = await getCollection('posts')
   posts.sort((a, b) => {
-    return dayjs(a.data.pubDate).isBefore(dayjs(b.data.pubDate)) ? 1 : -1
+    return dayjs(a.data.pubDate).isBefore(dayjs(b.data.pubDate))
+      ? 1
+      : -1
   })
   return posts
 }
@@ -35,7 +37,7 @@ export function getPostDescription(post: Post) {
     return post.data.description
   }
 
-  const html = parser.render(post.body)
+  const html = parser.render(post.body ?? '')
   const sanitized = sanitizeHtml(html, { allowedTags: [] })
   return sanitized.slice(0, 400)
 }
@@ -58,21 +60,48 @@ const projectsArray: Project[] = [
     slug: 'https://github.com/GabrielL915/auth-api',
     data: {
       title: 'Auth-api',
-      categories: ['Backend', 'Typescript', 'Nestjs', 'Knex', 'PostgresSQL', 'Docker', 'JWT', 'Clean Architecture', 'Layered Architecture'],
+      categories: [
+        'Backend',
+        'Typescript',
+        'Nestjs',
+        'Knex',
+        'PostgresSQL',
+        'Docker',
+        'JWT',
+        'Clean Architecture',
+        'Layered Architecture',
+      ],
     },
   },
   {
     slug: 'https://github.com/GabrielL915/ParkingControl',
     data: {
       title: 'Parking Control',
-      categories: ['Backend', 'Java', 'Spring', 'H2', 'Junit', 'Mockito', 'Swagger'],
+      categories: [
+        'Backend',
+        'Java',
+        'Spring',
+        'H2',
+        'Junit',
+        'Mockito',
+        'Swagger',
+      ],
     },
   },
   {
     slug: 'https://github.com/GabrielL915/escola-ti-backend',
     data: {
       title: 'Escola TI Backend',
-      categories: ['Backend', 'Typescript', 'Nestjs', 'PostgresSQL', 'Knex', 'Jest', 'SuperTest', 'Swagger'],
+      categories: [
+        'Backend',
+        'Typescript',
+        'Nestjs',
+        'PostgresSQL',
+        'Knex',
+        'Jest',
+        'SuperTest',
+        'Swagger',
+      ],
     },
   },
   {
@@ -93,14 +122,30 @@ const projectsArray: Project[] = [
     slug: 'https://github.com/GabrielL915/meal-planner',
     data: {
       title: 'Meal Planner',
-      categories: ['Fullstack', 'Typescript', 'Nextjs', 'React', 'DrizzleORM', 'PostgresSQL'],
+      categories: [
+        'Fullstack',
+        'Typescript',
+        'Nextjs',
+        'React',
+        'DrizzleORM',
+        'PostgresSQL',
+      ],
     },
   },
   {
     slug: 'https://github.com/GabrielL915/rinha-backend-2025-hono',
     data: {
       title: 'Rinha backend 2025',
-      categories: ['Backend', 'Typescript', 'Hono', 'Bun', 'Redis', 'Bullmq', 'Nginx', 'Docker'],
+      categories: [
+        'Backend',
+        'Typescript',
+        'Hono',
+        'Bun',
+        'Redis',
+        'Bullmq',
+        'Nginx',
+        'Docker',
+      ],
     },
   },
   {
@@ -121,7 +166,17 @@ const projectsArray: Project[] = [
     slug: 'https://github.com/GabrielL915/my-task-timer',
     data: {
       title: 'Task-Timer',
-      categories: ['Nx', 'Fullstack', 'Angular', 'Nestjs', 'Typescript', 'PostgreSQL', 'Redis', 'Clean Architecture', 'Layered Architecture'],
+      categories: [
+        'Nx',
+        'Fullstack',
+        'Angular',
+        'Nestjs',
+        'Typescript',
+        'PostgreSQL',
+        'Redis',
+        'Clean Architecture',
+        'Layered Architecture',
+      ],
     },
   },
 ]

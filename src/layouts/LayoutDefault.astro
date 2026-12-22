@@ -91,7 +91,8 @@ const dark = defaultTheme === 'dark'
         })
         const label = document.querySelector('.vertical-label')
         if (label) {
-          label.textContent = isPosts ? 'posts' : pathname.split('/')[1]
+          const section = pathname.split('/')[1]
+          label.textContent = isPosts ? 'posts' : section
         }
       }
 
