@@ -5,8 +5,6 @@ category: leetcode
 description: Como descobrir se um array tem valores repetidos.
 ---
 
-Este é o meu primeiro post sobre LeetCode. Pretendo fazer mais no futuro.
-
 Esse desafio é bem tranquilo, mas como estou voltando a escrever depois de um tempo, achei melhor começar com algo mais simples de resolver.
 
 ## Descrição do problema
