@@ -22,9 +22,15 @@ function isCurrent(href: string) {
     ))
   }
   <a class="nav-link" href="https://github.com/GabrielL915" target="_blank" rel="noopener">GitHub</a>
-  <button class="nav-link" type="button" data-theme-toggle>
-    <span class="hidden dark:inline">Claro</span>
-    <span class="dark:hidden">Escuro</span>
+  <button
+    class="nav-link"
+    type="button"
+    aria-label="Alternar entre tema claro e escuro"
+    title="Alternar entre tema claro e escuro"
+    data-theme-toggle
+  >
+    <span class="i-mdi-weather-sunny hidden text-22px dark:block" aria-hidden="true"></span>
+    <span class="i-mdi-weather-night block text-22px dark:hidden" aria-hidden="true"></span>
   </button>
 </nav>
 

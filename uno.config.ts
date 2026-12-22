@@ -2,6 +2,7 @@ import type { Theme } from 'unocss/preset-wind3'
 import transformerDirectives from '@unocss/transformer-directives'
 import {
   defineConfig,
+  presetIcons,
   presetTypography,
   presetWind3,
   transformerVariantGroup,
@@ -148,6 +149,7 @@ export default defineConfig<Theme>({
   ],
   presets: [
     presetWind3(),
+    presetIcons(),
     presetTypography({ cssExtend: prose }),
     presetTheme<Theme>({
       theme: {
