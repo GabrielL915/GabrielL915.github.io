@@ -48,6 +48,11 @@
 
 html {
   --at-apply: 'bg-paper c-body antialiased scroll-smooth';
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
 }
 
 body {

@@ -31,7 +31,9 @@ const recentPosts = (await getPosts()).slice(0, RECENT_COUNT)
       <strong class="display mb-1 block text-22px lh-[1.3] tracking--.045em">Sou Gabriel Luiz.</strong>
       Uso este espaço para guardar meus projetos e, às vezes, falar um pouco sobre eles.
     </p>
-    <Seal class="absolute bottom-225px right-6px md:(bottom-400px right-3) xl:(bottom-470px right-120px)" />
+    <Seal
+      class="absolute bottom-225px right-6px md:(bottom-[min(400px,100%-60px)] right-3) xl:(bottom-[min(470px,100%-60px)] right-120px)"
+    />
   </div>
 
   <section class="mt-10 md:mt-16">

@@ -20,7 +20,11 @@ const { title, description } = Astro.props
     <Font cssVariable="--font-text" preload={[{ weight: '400' }]} />
     <Font cssVariable="--font-mono" />
     <script is:inline>
-      document.documentElement.classList.toggle('dark', localStorage.getItem('theme') !== 'light')
+      function showSavedTheme() {
+        document.documentElement.classList.toggle('dark', localStorage.getItem('theme') !== 'light')
+      }
+      showSavedTheme()
+      addEventListener('storage', showSavedTheme)
     </script>
   </head>
 

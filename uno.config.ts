@@ -166,6 +166,7 @@ export default defineConfig<Theme>({
       mono: 'var(--font-mono)',
     },
   },
+  safelist: Object.keys(light).map(name => `c-${name}`),
   shortcuts: {
     'display': 'font-display font-400 c-ink',
     'meta': 'font-mono font-400 text-13.5px lh-[1.6] c-quiet',

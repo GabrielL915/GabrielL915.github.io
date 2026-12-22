@@ -71,7 +71,7 @@ export function unreadableTexts(page: Page): Promise<string[]> {
   })
 }
 
-/** Texts that leave the page margins, cover each other, or break a short link in two lines. */
+/** Texts and buttons that leave the page margins, cover each other, or break a short link in two lines. */
 export function misplacedTexts(page: Page): Promise<string[]> {
   return page.evaluate(() => {
     const TOLERANCE = 1
@@ -81,7 +81,18 @@ export function misplacedTexts(page: Page): Promise<string[]> {
     const right = document.documentElement.clientWidth - Number.parseFloat(paddingRight) + TOLERANCE
 
     const problems: string[] = []
+    const checkMargins = (name: string, box: DOMRect) => {
+      if (box.left < left || box.right > right)
+        problems.push(`${name} goes from ${box.left.toFixed()} to ${box.right.toFixed()}, margins are ${left} and ${right}`)
+    }
     const lines: { text: string, element: Element, box: DOMRect }[] = []
+    for (const button of document.querySelectorAll('button')) {
+      const text = `button "${button.title || button.textContent.trim()}"`
+      const box = button.getBoundingClientRect()
+      checkMargins(text, box)
+      lines.push({ text, element: button, box })
+    }
+
     const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
     while (texts.nextNode()) {
       const text = texts.currentNode.textContent!.trim()
@@ -100,14 +111,12 @@ export function misplacedTexts(page: Page): Promise<string[]> {
         problems.push(`${name} breaks in two lines`)
 
       const scroller = element.closest('pre')
-      for (const box of scroller
+      const visibleBoxes = scroller
         ? [
             scroller.getBoundingClientRect(),
           ]
-        : boxes) {
-        if (box.left < left || box.right > right)
-          problems.push(`${name} goes from ${box.left.toFixed()} to ${box.right.toFixed()}, margins are ${left} and ${right}`)
-      }
+        : boxes
+      visibleBoxes.forEach(box => checkMargins(name, box))
       if (!scroller)
         lines.push(...boxes.map(box => ({ text: name, element, box })))
     }
@@ -116,7 +125,7 @@ export function misplacedTexts(page: Page): Promise<string[]> {
       Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2
       && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > Math.min(a.height, b.height) / 2
     lines.forEach((a, i) => {
-      const covered = lines.slice(i + 1).find(b => a.element !== b.element && overlap(a.box, b.box))
+      const covered = lines.slice(i + 1).find(b => !a.element.contains(b.element) && !b.element.contains(a.element) && overlap(a.box, b.box))
       if (covered)
         problems.push(`${a.text} covers ${covered.text}`)
     })
