@@ -82,3 +82,55 @@ test('the table of contents follows the reading position', async ({ visitor }) =
   await expect(last).toHaveAttribute('aria-current', 'true')
   await expect(contents.locator('[aria-current=true]')).toHaveCount(1)
 })
+
+for (const viewport of [
+  { width: 1280, height: 720 },
+  { width: 2560, height: 1440 },
+]) {
+  test(`the table of contents marks the chosen section at ${viewport.width}px`, async ({ visitor }) => {
+    const page = await (await visitor({ viewport })).newPage()
+    await page.goto(POST)
+    for (const link of await page.getByRole('navigation', { name: 'Neste post' }).getByRole('link').all()) {
+      await link.click()
+      await expect(link).toHaveAttribute('aria-current', 'true')
+    }
+  })
+}
+
+test('copying again keeps the confirmation for its full time', async ({ visitor }) => {
+  const page = await (await visitor({
+    permissions: ['clipboard-read', 'clipboard-write'],
+  })).newPage()
+  await page.clock.install()
+  await page.goto(POST)
+  const button = page.locator('.copy-button').first()
+  await button.click()
+  await expect(button).toHaveText('Copiado')
+  await page.clock.runFor(1000)
+  await button.click()
+  await page.clock.runFor(1000)
+  await expect(button).toHaveText('Copiado')
+  await page.clock.runFor(1000)
+  await expect(button).toHaveText('Copiar')
+})
+
+test('the mountains stay clear of the introduction to the posts', async ({ visitor }) => {
+  const page = await (await visitor()).newPage()
+  await page.goto('/posts/')
+  await page.evaluate(() => document.fonts.ready)
+  await page.addStyleTag({ content: 'main h1 + p { color: transparent !important }' })
+  const mountains = page.locator('.mountains')
+  for (const width of [320, 720, 721, 735, 768, 1024, 1280]) {
+    await page.setViewportSize({ width, height: 800 })
+    const clip = await page.locator('main h1 + p').evaluate((intro) => {
+      const range = document.createRange()
+      range.selectNodeContents(intro)
+      const { x, y, width, height } = range.getBoundingClientRect()
+      return { x, y, width, height }
+    })
+    await mountains.evaluate(image => image.style.visibility = 'visible')
+    const withMountains = await page.screenshot({ clip })
+    await mountains.evaluate(image => image.style.visibility = 'hidden')
+    expect(withMountains.equals(await page.screenshot({ clip })), `at ${width}px`).toBe(true)
+  }
+})

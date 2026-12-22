@@ -18,10 +18,6 @@
   inherits: false;
 }
 
-@view-transition {
-  navigation: auto;
-}
-
 :root {
   --line-bold: url('../assets/sumie/linha-forte.png');
   --line-thin: url('../assets/sumie/linha-fina.png');

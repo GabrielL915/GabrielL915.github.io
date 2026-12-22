@@ -30,14 +30,25 @@ const headings = Astro.props.headings.filter(({ depth }) => depth === 2 || depth
   const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'))
   const headings = links.map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))))
 
+  /** At the end of the page a chosen heading may not reach the reading line, so the choice wins while it is on screen. */
+  function currentAtEnd() {
+    const chosen = links.findIndex((link) => link.hash === location.hash)
+    const top = headings[chosen]?.getBoundingClientRect().top ?? -1
+    if (top >= 0 && top < innerHeight) {
+      return chosen
+    }
+    return links.length - 1
+  }
+
   function markCurrent() {
     const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 4
     const current = atEnd
-      ? links.length - 1
+      ? currentAtEnd()
       : headings.findLastIndex((heading) => heading && heading.getBoundingClientRect().top < READING_LINE)
     links.forEach((link, i) => link.setAttribute('aria-current', String(i === current)))
   }
 
   addEventListener('scroll', markCurrent, { passive: true })
+  addEventListener('hashchange', markCurrent)
   markCurrent()
 </script>

@@ -8,6 +8,7 @@
 
 <script>
   const FEEDBACK_MS = 1500
+  const resets = new WeakMap<HTMLButtonElement, number>()
   const template = document.querySelector<HTMLTemplateElement>('#copy-code')
 
   function addCopyButton(pre: Element) {
@@ -26,7 +27,11 @@
       () => copied,
       () => failed,
     )
-    setTimeout(() => button.replaceChildren(label), FEEDBACK_MS)
+    clearTimeout(resets.get(button))
+    resets.set(
+      button,
+      window.setTimeout(() => button.replaceChildren(label), FEEDBACK_MS),
+    )
   }
 
   document.querySelectorAll('.prose pre').forEach(addCopyButton)

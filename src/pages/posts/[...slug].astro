@@ -1,6 +1,7 @@
 ---
 import type { GetStaticPaths, InferGetStaticPropsType } from 'astro'
 import { render } from 'astro:content'
+import Comments from '~/components/Comments.astro'
 import CopyCode from '~/components/CopyCode.astro'
 import Seal from '~/components/Seal.astro'
 import TableOfContents from '~/components/TableOfContents.astro'
@@ -27,9 +28,7 @@ const { Content, headings } = await render(post)
         <time datetime={pubDate.toISOString().slice(0, 10)}>{formatDate(pubDate)}</time>, {category}
       </p>
     </header>
-    <div
-      class="prose min-w-0 text-19px lt-md:(text-18px prose-h2:text-29px prose-pre:px-4 prose-pre:text-14px) [@media(hover:none)]:prose-pre:pt-46px"
-    >
+    <div class="prose min-w-0 text-19px lt-md:(text-18px prose-h2:text-29px prose-pre:px-4 prose-pre:text-14px)">
       <Content />
     </div>
     <TableOfContents headings={headings} />
@@ -38,5 +37,6 @@ const { Content, headings } = await render(post)
       <Seal />
     </div>
   </article>
+  <Comments post={post} />
   <CopyCode />
 </LayoutDefault>

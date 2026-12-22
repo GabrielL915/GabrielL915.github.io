@@ -104,6 +104,12 @@ const SCREENS_THAT_BROKE = [
     height: 480,
     hasTouch: false,
   },
+  {
+    path: '/posts/leetcode-contains-duplicates/',
+    width: 768,
+    height: 800,
+    hasTouch: false,
+  },
 ]
 
 test('text stays inside the margins and never overlaps, at any screen size', async ({ visitor, paths }) => {

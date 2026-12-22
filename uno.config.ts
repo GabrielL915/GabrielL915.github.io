@@ -112,7 +112,7 @@ function prose(theme: Theme) {
     'pre': {
       ...blockSpacing,
       'font': '400 15px/1.7 var(--font-mono)',
-      'padding': '20px 22px',
+      'padding': '46px 22px 20px',
       'border-radius': '4px',
     },
     'pre code': { background: 'none', font: 'inherit' },

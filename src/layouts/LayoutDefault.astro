@@ -1,5 +1,6 @@
 ---
 import { Font } from 'astro:assets'
+import Analytics from '~/components/Analytics.astro'
 import SiteFooter from '~/components/SiteFooter.astro'
 import SiteNavigation from '~/components/SiteNavigation.astro'
 import SiteSeo from '~/components/SiteSeo.astro'
@@ -15,6 +16,14 @@ const { title, description } = Astro.props
 
 <html lang="pt-BR" class="dark">
   <head>
+    {
+      /* Inline because Chrome may show the page before it reads this rule from the stylesheet, and then drops the transition. */
+    }
+    <style is:inline>
+      @view-transition {
+        navigation: auto;
+      }
+    </style>
     <SiteSeo title={title} desc={description} />
     <Font cssVariable="--font-display" preload />
     <Font cssVariable="--font-text" preload={[{ weight: '400' }]} />
@@ -26,6 +35,7 @@ const { title, description } = Astro.props
       showSavedTheme()
       addEventListener('storage', showSavedTheme)
     </script>
+    <Analytics />
   </head>
 
   <body>

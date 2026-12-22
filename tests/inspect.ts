@@ -117,8 +117,8 @@ export function misplacedTexts(page: Page): Promise<string[]> {
           ]
         : boxes
       visibleBoxes.forEach(box => checkMargins(name, box))
-      if (!scroller)
-        lines.push(...boxes.map(box => ({ text: name, element, box })))
+      const scrollerRight = scroller?.getBoundingClientRect().right ?? Infinity
+      lines.push(...boxes.filter(box => box.right <= scrollerRight).map(box => ({ text: name, element, box })))
     }
 
     const overlap = (a: DOMRect, b: DOMRect) =>
