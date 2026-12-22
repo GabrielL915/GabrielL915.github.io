@@ -21,3 +21,7 @@ pnpm-debug.log*
 .DS_Store
 
 Markdown style guide.md
+
+# tests
+playwright-report/
+test-results/
