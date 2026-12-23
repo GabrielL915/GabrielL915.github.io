@@ -1,0 +1,52 @@
+media:
+  input: public
+  output: /
+
+settings:
+  content:
+    # keeps frontmatter keys that have no field below
+    merge: true
+  commit:
+    identity: user
+    templates:
+      create: 'docs: add {filename}'
+      update: 'docs: update {filename}'
+      delete: 'docs: delete {filename}'
+      rename: 'docs: rename {oldFilename} to {newFilename}'
+
+content:
+  - name: posts
+    label: Posts
+    type: collection
+    path: src/content/posts
+    filename: '{primary}.md'
+    view:
+      fields: [title, category, pubDate]
+      default:
+        sort: pubDate
+        order: desc
+    fields:
+      - name: title
+        label: Título
+        type: string
+        required: true
+      - name: pubDate
+        label: Data
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+      - name: category
+        label: Categoria
+        description: 'Em uso: ia, leetcode'
+        type: string
+        required: true
+      - name: description
+        label: Descrição
+        type: text
+      # raw Markdown, so the visual editor never rewrites Mermaid blocks or &nbsp;
+      - name: body
+        label: Texto
+        type: code
+        options:
+          format: markdown
