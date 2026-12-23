@@ -1,3 +1,10 @@
+<svg width="0" height="0" class="absolute" aria-hidden="true">
+  <filter id="ink-stroke" filterUnits="userSpaceOnUse" x="-2000" y="-2000" width="6000" height="6000">
+    <feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="1" seed="4"></feTurbulence>
+    <feDisplacementMap in="SourceGraphic" scale="5" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+  </filter>
+</svg>
+
 <script>
   const sources = document.querySelectorAll<HTMLElement>('.prose pre[data-language=mermaid]')
 
@@ -10,6 +17,12 @@
     const { error } = await mountAsync(figure, pre.textContent, {
       idPrefix: `diagram-${index}`,
       zoom: false,
+      config: {
+        flowchart: {
+          wrappingWidth: Math.min(260, figure.clientWidth / 2.5),
+        },
+        sequence: { mirrorActors: false },
+      },
     })
     if (error) {
       figure.remove()
@@ -26,10 +39,11 @@
     --pele-bg: theme('colors.paper');
     --pele-fg: theme('colors.ink');
     --pele-muted: theme('colors.quiet');
-    --pele-line: theme('colors.quiet');
+    --pele-line: theme('colors.body');
     --pele-surface: theme('colors.wash');
     --pele-surface-alt: theme('colors.wash');
-    --pele-border: theme('colors.quiet');
+    --pele-border: theme('colors.body');
+    --pele-radius: 3px;
     --pele-accent: theme('colors.accent');
     --pele-font: var(--font-text);
     --pele-font-mono: var(--font-mono);
@@ -39,5 +53,30 @@
   .prose .diagram svg {
     display: block;
     margin-inline: auto;
+  }
+
+  .prose .diagram :is(.pele-edges, .pele-lifelines, .pele-node > :not(text), .pele-note > rect) {
+    filter: url('#ink-stroke');
+    stroke-width: 1.5px;
+  }
+
+  .prose .diagram .pele-lifelines {
+    stroke: theme('colors.quiet');
+    stroke-dasharray: 2 5;
+  }
+
+  .prose .diagram .pele-edge-label text {
+    fill: theme('colors.body');
+  }
+
+  .prose .diagram :is(.pele-shape-diam > polygon, .pele-note > rect) {
+    fill: color-mix(in srgb, theme('colors.accent') 14%, theme('colors.paper'));
+    stroke: theme('colors.accent');
+  }
+
+  /* `==>` in Mermaid marks the arrow the text talks about */
+  .prose .diagram .pele-edge:has(> path[stroke-width]) {
+    stroke: theme('colors.accent');
+    --_l: theme('colors.accent');
   }
 </style>

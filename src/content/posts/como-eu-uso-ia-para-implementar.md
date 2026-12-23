@@ -1,15 +1,15 @@
 ---
-title: Como eu uso IA para implementar sem destruir a base de código
+title: Como eu faço a IA respeitar as regras do meu projeto
 pubDate: 2026-12-22
 category: ia
 description: Meu fluxo com Claude Code, pstack e as skills do Matt Pocock, com regras no build, verificação formal, testes de propriedade na UI e revisão que roda o projeto.
 ---
 
-Todo mundo já viu o que acontece quando você sai pedindo feature para a IA sem freio. Na primeira semana parece mágica. Na segunda, o projeto está cheio de código duplicado, comentário óbvio e bug que ninguém sabe de onde veio.
+Num editor de diagramas que eu mantenho, dava para renomear um item para "A", logo depois para "B", e o banco guardar "A". A tela mostrava "B" e nenhum aviso aparecia. Você só descobria ao recarregar a página.
 
-Com o tempo montei um fluxo para aproveitar a velocidade da IA sem perder qualidade. Uso ele no RascunhoEx, no meu [laboratório de Kubernetes](https://github.com/GabrielL915/k8s-gitops-lab) e neste blog.
+Foi um bug bem simples, que daria para ver rodando a aplicação. Mas eu estava testando outros jeitos de checar o que a IA escreve, e foi uma dessas checagens que encontrou o erro.
 
-A ideia central é não confiar na boa vontade do modelo. Cada etapa tem uma checagem que falha quando a IA erra:
+Com a IA escrevendo boa parte do código, tem cada vez mais coisa para revisar, e eu tento não depender só da minha leitura. Eu defino as regras do projeto, a IA trabalha em cima delas, e é o que normalmente eu tenho feito, em cinco etapas:
 
 ```mermaid
 flowchart LR
@@ -19,43 +19,50 @@ flowchart LR
   codigo --> regras[3. Regras críticas]
   regras --> testes[4. Testes]
   testes --> revisao[5. Revisão]
-  revisao -->|erro repetido vira regra| codigo
+  revisao ==>|erro repetido vira regra| codigo
 ```
 
 ## 1. Antes de codar, pensar direito
 
 O erro mais fácil de cometer com IA é ir direto para a implementação. Se o problema está mal definido, o modelo só gera código errado mais rápido.
 
-Nessa etapa eu uso as [skills do Matt Pocock](https://github.com/mattpocock/skills):
+Nessa etapa eu respondo três perguntas, com a ajuda das [skills do Matt Pocock](https://github.com/mattpocock/skills):
 
-- **Grilling.** Antes de abrir um arquivo de código, a IA me entrevista e questiona cada decisão até o desenho parar de pé. O spec do RascunhoEx nasceu numa sessão dessas.
-- **Domain modeling.** Defino o vocabulário do projeto antes de programar. Aqui no blog, o `GLOSSARY.md` diz o que é um _Post_, uma _Tradução_ e um _Projeto_, e até que nomes evitar. Quando eu e a IA chamamos as coisas pelo mesmo nome, metade da confusão some.
-- **Módulos profundos.** Um módulo profundo tem interface simples e resolve a complexidade por dentro. É o contrário de picotar tudo em dezenas de arquivos que só repassam chamada.
+- **O que eu vou construir?** No grilling, antes de abrir um arquivo de código, a IA me entrevista e questiona cada decisão até o desenho parar de pé. O spec do meu editor de diagramas nasceu numa sessão dessas.
+- **Que nome cada coisa tem?** No domain modeling, defino o vocabulário do projeto antes de programar. Aqui no blog, o `GLOSSARY.md` diz o que é um _Post_, uma _Tradução_ e um _Projeto_, e até que nomes evitar. Quando eu e a IA chamamos as coisas pelo mesmo nome, metade da confusão some.
+- **Onde fica a complexidade?** Em módulos profundos, que têm interface simples e resolvem a complexidade por dentro. O termo vem do livro [A Philosophy of Software Design](https://web.stanford.edu/~ouster/cgi-bin/book.php), de John Ousterhout. É o contrário de picotar tudo em dezenas de arquivos que só repassam chamada.
 
 ## 2. O que importa vira erro de build
 
-Com o desenho claro, quem escreve o código é o Claude Code guiado pelo [pstack](https://github.com/cursor/plugins/tree/main/pstack), um pacote de skills de engenharia. Uso principalmente o `poteto-mode`.
+Com o desenho claro, quem escreve o código é o Claude Code, guiado por skills. Só que skill é texto, e a IA pode ignorar texto. Por isso, o que realmente importa **vira erro de build**.
 
-Mexo pouco nele, porque já vem bem resolvido. O `no-comments` corta comentário que explica o óbvio. O `technical-writing` cuida da documentação e das descrições de PR. O _babysit_ acompanha o PR depois de aberto. Só adapto uma ou outra regra que prefiro fazer do meu jeito.
+A base é o [pstack](https://github.com/cursor/plugins/tree/main/pstack), um pacote de skills de engenharia, e a que mais uso é o `poteto-mode`. Mexo pouco nele. Os princípios de arquitetura e de modelagem eu levo para todo projeto, e as boas práticas de linguagem eu troco conforme a stack. Para TypeScript, o pstack já traz o `typescript-best-practices`. Para Java com Spring, eu crio a minha versão.
 
-O que me ajuda bastante é separar o que vale para qualquer projeto do que muda com a stack. Princípios de arquitetura, validação nas fronteiras e modelagem de domínio eu levo para todo lado. As boas práticas de linguagem eu troco. Para TypeScript o pstack já traz o `typescript-best-practices`, e para Java com Spring eu crio a minha versão.
+No projeto sobre Kubernetes que estou fazendo no momento, cada lado tem a sua cobrança:
 
-Só que skill é texto, e a IA pode ignorar texto. Por isso, o que realmente importa **vira erro de build**. No laboratório de Kubernetes, uma regra do ArchUnit chamada `layersPointInward` cobra a direção das camadas no backend. No frontend, quem cobra é o lint. Se a IA escorregar, o CI quebra na hora, sem depender de alguém notar na revisão.
+- **Backend:** a regra `layersPointInward` cobra a direção das camadas. Ela roda no [ArchUnit](https://www.archunit.org/), uma biblioteca que testa a arquitetura de projetos Java.
+- **Frontend:** quem cobra é o lint.
+
+Se a IA escorregar, o CI, que roda as checagens a cada mudança enviada, quebra na hora, sem depender de alguém notar na revisão.
 
 ## 3. Regras de negócio que rodam de verdade
 
 Essa é a parte que mais mudou o meu jeito de trabalhar.
 
-Pouca gente transforma regra de negócio em skill, e faz muita diferença. O agente passa a consultar a regra a cada mudança, e eu paro de repetir o básico. Mas uma skill de texto só descreve como o sistema deveria se comportar. Ela não impede ninguém, humano ou IA, de criar uma condição de corrida.
+Também costumo transformar regra de negócio em skill, e isso tem me ajudado bastante. O agente passa a consultar a regra a cada mudança, e eu paro de repetir o básico. Mas uma skill de texto só descreve como o sistema deveria se comportar. Mesmo com ela, tanto eu quanto a IA ainda podemos errar.
+
+Quem define a regra sou eu. Quando peço para a IA inventar as regras, ela costuma trazer as óbvias, que passam sempre e não verificam nada.
+
+Com user stories acontece o mesmo. A IA ajuda a lembrar de algumas, mas muitas das que ela cria sozinha são genéricas e serviriam para qualquer sistema. Funciona melhor quando eu defino o que importa e peço para ela trabalhar em cima disso.
 
 Para as regras mais críticas, eu uso a verificação formal do pstack. Ela funciona assim:
 
-1. Escolhe a promessa mais crítica do repositório, aquela em que um furo machuca quem usa e os testes dificilmente chegam.
-2. Descreve essa promessa num modelo. Por padrão, o modelo é escrito em TLA+ e quem roda é o TLC, que testa todas as ordens possíveis de eventos dentro dos limites do modelo.
-3. Quebra o modelo de propósito, para provar que a checagem consegue falhar. Uma checagem que nunca falhou não prova nada.
-4. Salva tudo como uma skill local do projeto, com os arquivos e funções que ela cobre e o commit em que foi sincronizada.
+1. Eu escolho a promessa mais crítica do repositório, aquela em que um furo machuca quem usa e os testes dificilmente chegam.
+2. A IA descreve essa promessa num modelo. Por padrão, o modelo é escrito em [TLA+](https://lamport.azurewebsites.net/tla/tla.html), uma linguagem para descrever como um sistema se comporta. Quem roda é o [TLC](https://lamport.azurewebsites.net/tla/tools.html), que testa todas as ordens possíveis de eventos dentro dos limites do modelo.
+3. Ela quebra o modelo de propósito, para provar que a checagem consegue falhar. Uma checagem que nunca falhou não prova nada.
+4. No fim, salva tudo como uma skill local do projeto, com os arquivos e funções que ela cobre e o commit em que foi sincronizada.
 
-O commit serve para o próximo agente. Se o código coberto mudou desde então, ele sabe que precisa verificar de novo:
+O commit salvo junto com a skill serve para o próximo agente. Se o código coberto mudou desde então, ele sabe que precisa verificar de novo:
 
 ```mermaid
 flowchart TD
@@ -67,10 +74,10 @@ flowchart TD
   vale -->|sim| commit[Registra o novo commit]
   vale -->|não| caminho[Mostra o caminho até a falha]
   caminho --> corrige[Corrige o modelo ou o código]
-  corrige --> modelo
+  corrige ==> modelo
 ```
 
-No RascunhoEx, um editor de diagramas, o autosave tem uma skill dessas, a `verify-autosave`. Ela checa dez regras. Estas são quatro delas:
+No meu editor de diagramas, o autosave tem uma skill dessas, a `verify-autosave`. Ela checa dez regras. Estas são quatro delas:
 
 - `AtMostOneSave`: nunca existem dois saves em voo ao mesmo tempo.
 - `IdleMeansFullySaved`: se o estado voltou para `idle`, o rascunho local bate com o que foi gravado.
@@ -85,7 +92,7 @@ O modelo tem limites, e a skill lista cada um. Ele cobre uma aba só, não conhe
 
 O log do TLC é difícil de ler, então eu rodo o `statechart` por cima. Ele traduz os estados para as palavras do domínio. Quando tudo passa, desenha o diagrama de estados em Mermaid. Quando uma regra quebra, mostra o caminho mais curto até o bug.
 
-Foi assim que achei um bug real no rename da lista do RascunhoEx. A tela disparava um `PUT` por rename, sem esperar o anterior terminar. O servidor não guardava versão, então valia o último pedido gravado. Se você renomeava para "A" e logo depois para "B", o "A" podia ser gravado por último:
+Foi assim que achei o bug do começo do post. A tela disparava um `PUT` por rename, sem esperar o anterior terminar. O servidor não guardava versão, então valia o último pedido gravado:
 
 ```mermaid
 sequenceDiagram
@@ -102,21 +109,20 @@ sequenceDiagram
   Note over T,S: a lista mostra "B", o banco tem "A"
 ```
 
-A lista mostrava "B", o banco guardava "A" e nenhum aviso aparecia. Você só descobria ao recarregar a página.
-
 Agora cada diagrama tem no máximo um `PUT` em voo. Um rename novo atualiza a lista na hora e fica na fila até o `PUT` atual terminar. A fila guarda só o título mais recente: se você digita "A", "B" e "C" em sequência, saem o "A" e o "C". Se o último pedido falha, a lista volta para o último título que o servidor confirmou e mostra um aviso.
 
-## 4. Poucos unitários, vários E2E e testes de propriedade na UI
+## 4. Testes que tentam quebrar a tela
 
-Nem tudo precisa de verificação formal. No resto do sistema, eu divido os testes em três camadas:
+Nem tudo precisa de verificação formal. No resto do sistema, boa parte da cobertura vem de testes E2E com [Playwright](https://playwright.dev/), que usam o sistema de ponta a ponta. Teste unitário eu escrevo pouco, só onde faz sentido isolar lógica pura.
 
-- **Poucos testes unitários**, só onde faz sentido isolar lógica pura.
-- **Vários E2E com Playwright**, que usam o sistema de ponta a ponta. É onde mora boa parte da cobertura.
-- **Testes de propriedade na UI**, com Playwright e `fast-check`. Para mim, é o melhor combo para pegar comportamento estranho de front-end.
+No front, a gente costuma testar na própria tela, num tamanho fixo, e achar que está tudo certo. Para pegar o que escapa daí, eu uso **testes de propriedade**, com Playwright e `fast-check`. Eu escrevo uma regra que sempre vale, e o teste sorteia combinações tentando quebrar essa regra. A documentação do `fast-check` tem uma [boa&nbsp;introdução](https://fast-check.dev/docs/introduction/what-is-property-based-testing/).
 
-No front, a gente costuma testar na própria tela, num tamanho fixo, e achar que está tudo certo. Um teste de propriedade faz diferente. Você escreve uma regra que sempre vale, e ele sorteia combinações tentando quebrar essa regra.
+Aqui no blog, dois deles são:
 
-Aqui no blog, um deles abre páginas em larguras sorteadas entre 320px e 1920px. A regra é que nenhum texto sai da margem nem cobre outro:
+- **Layout:** abre páginas em larguras sorteadas entre 320px e 1920px. Nenhum texto pode sair da margem nem cobrir outro.
+- **Tema:** sorteia sequências de trocar o tema, recarregar, voltar e navegar. O tema escolhido não pode se perder, e o texto tem que continuar legível.
+
+No de layout, o sorteio da tela fica assim:
 
 ```ts
 test('text stays inside the margins and never overlaps, at any screen size', async ({ visitor, paths }) => {
@@ -131,28 +137,33 @@ test('text stays inside the margins and never overlaps, at any screen size', asy
 })
 ```
 
-Outro sorteia sequências de trocar o tema, recarregar, voltar e navegar. A regra é que o tema escolhido não se perde e o texto continua legível.
-
 Quando o teste acha uma combinação que quebra, como um menu escapando da tela em 320px, eu salvo como caso fixo. A partir daí ela roda sempre.
 
 ## 5. Revisão que roda a aplicação
 
-Depois que o Claude Code abre o PR, outra IA revisa. Ultimamente tenho gostado de usar o **Grok Bot**, também com o pstack.
+Depois que o Claude Code abre o PR, outra IA revisa. Ultimamente tenho gostado de usar o **Grok Bot**, também com o pstack. Ele tem um computador próprio, então não fica só lendo o diff e dando palpite de estilo: **ele roda o projeto e executa os testes durante a revisão**.
 
-O diferencial é que ele tem um computador próprio. Em vez de só ler o diff e dar palpite de estilo, **ele roda o projeto e executa os testes durante a revisão**.
+No projeto sobre Kubernetes, isso já pegou bugs bem reais:
 
-No laboratório de Kubernetes, isso já pegou bugs bem reais:
+- **URL inválida aceita:** a API respondia `201` para `https://example.com:99999/path`, uma porta que não existe.
+- **Link que já nascia vencido:** a expiração passava na criação, mas o arredondamento para microssegundos deixava ela no passado, e o link respondia `410`.
+- **Link duplicado:** dois submits rápidos no formulário criavam dois links. O bot reproduziu o problema num teste com Vitest.
 
-- A API aceitava com `201` uma URL com porta inválida, `https://example.com:99999/path`.
-- Um link podia nascer respondendo `410`. A expiração passava na criação, mas o arredondamento para microssegundos já deixava ela vencida.
-- Dois submits rápidos no formulário criavam dois links. O bot reproduziu o problema num teste com Vitest.
+Quando um problema se repete, a lição vira regra de build ou teste automático, e ninguém precisa lembrar dela. É a seta que volta no primeiro diagrama. No pstack, esse princípio se chama `encode-lessons-in-structure`, e é um dos de que mais gosto.
 
-Quando um problema se repete, aplico um dos princípios de que mais gosto no pstack, o `encode-lessons-in-structure`. A lição vira regra de build ou teste automático, e ninguém precisa lembrar dela. É a seta que volta no primeiro diagrama.
+## Quando vale a pena
 
-## Quando não usar isso tudo
+Nem todo projeto precisa disso tudo. Num projeto pequeno, numa ferramenta só minha ou num script descartável, não levanto glossário, regra de arquitetura nem TLA+. Os modelos atuais já se viram muito bem sozinhos: peço, confiro o resultado e sigo.
 
-Os modelos atuais já se viram muito bem sozinhos. Num projeto pequeno, numa ferramenta só minha ou num script descartável, não levanto glossário, regra de arquitetura nem TLA+. Peço, confiro o resultado e sigo.
+Vou ligando as camadas conforme um bug em produção fica mais caro e mais gente depende do projeto. O investimento se paga em regra de negócio crítica, em concorrência e em sistema em que a IA mexe todo dia.
 
-Vou ligando as camadas conforme um bug em produção fica mais caro e mais gente depende do projeto. Regra de negócio crítica, concorrência e sistema em que a IA mexe todo dia são os casos em que o investimento se paga.
+## Por onde começar
+
+No fundo, o que eu fiz em cada etapa foi dizer para a IA o que ela **não pode fazer**. Na minha opinião, isso é mais importante do que dizer o que ela tem que fazer.
 
 Se for começar por uma coisa só, pegue o erro que a IA mais repete no seu projeto e transforme em erro de build. Ainda estou refinando o resto do processo, mas foi isso que tirou o meu medo do que vai para a `main`.
+
+## Quem fez as skills
+
+- **Matt Pocock** criou as [skills](https://github.com/mattpocock/skills) que uso na etapa de desenho. Perfis: [GitHub](https://github.com/mattpocock), [X](https://x.com/mattpocockuk) e [AI&nbsp;Hero](https://www.aihero.dev/).
+- **Lauren Tan**, que assina como poteto, criou o [pstack](https://github.com/cursor/plugins/tree/main/pstack). Perfis: [GitHub](https://github.com/poteto) e [X](https://x.com/poteto).
