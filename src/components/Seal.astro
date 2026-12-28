@@ -4,7 +4,7 @@ interface Props {
 }
 ---
 
-<span class:list={['seal', Astro.props.class]} aria-hidden="true">GL</span>
+<span class:list={['seal', Astro.props.class]} aria-hidden="true"></span>
 <svg class="absolute h-0 w-0" aria-hidden="true">
   <filter id="rough">
     <feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="4"></feTurbulence>
@@ -14,7 +14,24 @@ interface Props {
 
 <style>
   .seal {
-    --at-apply: 'grid h-11 w-11 shrink-0 place-items-center rounded-3px bg-accent font-display text-20px c-paper lh-[1] tracking--.04em rotate--3';
+    --portrait: url('../assets/retrato-claro.png');
+    --at-apply: 'block h-11 w-11 shrink-0 rotate--3';
+  }
+
+  :global(.dark) .seal {
+    --portrait: url('../assets/retrato-escuro.png');
+  }
+
+  /* only the square is roughened, the filter would distort the face */
+  .seal::before {
+    --at-apply: 'content-empty absolute inset-0 rounded-3px bg-accent';
     filter: url(#rough);
+  }
+
+  /* the light mask holds the skin and the dark one the pencil strokes, so the face is never a negative;
+     the inset keeps a border, otherwise the dark coat would eat the corner of the square */
+  .seal::after {
+    --at-apply: 'content-empty absolute inset-2px rounded-2px bg-paper';
+    mask: var(--portrait) center / 100% 100% no-repeat;
   }
 </style>
