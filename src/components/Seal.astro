@@ -29,9 +29,9 @@ interface Props {
   }
 
   /* the light mask holds the skin and the dark one the pencil strokes, so the face is never a negative;
-     the inset keeps a border, otherwise the dark coat would eat the corner of the square */
+     both fade out near the bottom and right edges, otherwise the dark coat would eat the corner of the square */
   .seal::after {
-    --at-apply: 'content-empty absolute inset-2px rounded-2px bg-paper';
+    --at-apply: 'content-empty absolute inset-0 bg-paper';
     mask: var(--portrait) center / 100% 100% no-repeat;
   }
 </style>
