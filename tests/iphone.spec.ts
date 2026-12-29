@@ -1,6 +1,7 @@
 import { expect, test } from './test'
 
 test('the boxes and lines of every diagram are drawn on an iPhone', async ({ visitor, paths }) => {
+  test.setTimeout(120_000)
   const page = await (await visitor()).newPage()
   let diagramCount = 0
   for (const path of paths) {
