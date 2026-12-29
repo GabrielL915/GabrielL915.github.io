@@ -127,11 +127,9 @@ Antes de rodar o programa, o `javac` compila o Java pra bytecode. A JVM começa 
 flowchart LR
   src["Pedido.java<br/>código fonte"] -->|"javac"| cls["Pedido.class<br/>bytecode"]
   cls -->|"carrega e verifica"| jvm["JVM"]
-  subgraph exec["Execução dentro da JVM"]
-    interp["Interpretador<br/>executa o bytecode"] -->|"método fica quente"| jit["JIT<br/>C1 compila rápido, C2 otimiza"]
-    jit --> nat["Código de máquina"]
-  end
-  jvm --> interp
+  jvm --> interp["Interpretador<br/>executa o bytecode"]
+  interp -->|"método fica quente"| jit["JIT<br/>C1 compila rápido, C2 otimiza"]
+  jit --> nat["Código de máquina"]
 ```
 
 Enquanto o programa roda, o HotSpot, que é a JVM padrão, conta quantas vezes cada método e cada laço são executados. Quando um trecho passa de um limite, vale a pena compilar ele pra código de máquina. O JIT faz isso com o programa ainda rodando.
